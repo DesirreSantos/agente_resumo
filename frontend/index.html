@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo de Notícias</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 10px;
+            font-size: 16px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #resultado {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: #f7f7f7;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Resumo de Notícias</h2>
+
+    <textarea id="noticias" placeholder="Cole aqui as notícias..."></textarea>
+    <br>
+
+    <button onclick="resumir()">Resumir</button>
+
+    <h3>Resultado:</h3>
+    <div id="resultado"></div>
+
+    <script>
+        async function resumir() {
+
+            const noticias = document.getElementById("noticias").value;
+            const botao = document.querySelector("button");
+
+            // Desabilita o botão e mostra aviso enquanto aguarda
+            botao.disabled = true;
+            botao.innerText = "Resumindo suas notícias...";
+
+            const resposta = await fetch("http://localhost:8000/resumir", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    noticias: noticias
+                })
+            });
+
+            const dados = await resposta.json();
+
+            document.getElementById("resultado").innerText = dados.resumo;
+
+            // Restaura o botão depois que a resposta chegar
+            botao.disabled = false;
+            botao.innerText = "Resumir";
+        }
+    </script>
+
+</body>
+</html>
